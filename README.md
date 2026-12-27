@@ -1,81 +1,85 @@
-# PRISM RIOT — Faithful OpenLF2 Reskin
+# PRISM RIOT — Standalone OpenLF2-Source Fork
 
-This is the **faithful local-play version**. It runs the **real installed OpenLF2 engine and unmodified OpenLF2 rule scripts**, then loads the original-art `prism-reskin` mod. OpenLF2's attacks, frame timings, hitboxes, physics, guard, projectiles, items, RNG and AI are not reimplemented or tuned here.
+**PRISM RIOT is now a self-contained standalone game.** It is built from the MIT-licensed OpenLF2 source fork in this repository, loads its own bundled gameplay data, and uses generated Prism Riot art/audio. A fresh repository download needs **no installed OpenLF2, no original LF2 installer, no download on first launch, and no internet connection**.
 
-> The earlier JavaScript PRISM RIOT game remains at `../prism-riot` as a spinoff prototype. It is not this build.
+The original OpenLF2 frame VM, combat, hitboxes, timing, physics, guard rules, projectiles, items, RNG and AI are preserved. The reskin, menus and F10 Move Guide are layered on top as mod presentation.
 
-![Reskinned OpenLF2 local main menu](screenshots/launch.png)
+![Reskinned Prism Riot main menu](screenshots/launch.png)
 
-## Footprint — why it was big, and the compact build
+## Run
 
-The original build stored **536 generated 24-bit BMPs = 266.7 MB**. BMP is normally uncompressed; that one presentation format accounted for almost the entire 270 MB folder. The gameplay code and rules were tiny by comparison.
+Double-click **[Play Faithful Reskin.bat](<Play Faithful Reskin.bat>)**. There is no installer step and no setup wizard.
 
-The mod now uses the same procedural generator but stores its visual output as **8-bit paletted, RLE8-compressed BMPs**, which OpenLF2's own bitmap decoder reads directly. No engine rebuild or gameplay change is involved.
-
-| Part | Before | Now |
-| --- | ---: | ---: |
-| 536 visual BMPs | 266.67 MB | **14.31 MB** |
-| 8 WMA music tracks | 1.69 MB | 1.69 MB |
-| 107 WAV sound effects | 1.18 MB | 1.18 MB |
-| Whole `lf2-prism-reskin` folder | about 270 MB | **17.76 MB** |
-
-That is a **15.2× smaller** folder (about **94.6% smaller**). All 651 generated assets are still present and the gameplay parity trace still passes. Images with at most 255 non-key colours keep their exact colours; richer generated images are palette-quantised to 255 colours plus the reserved pure-black transparency key. Dithering is disabled so black key pixels stay exact. The source recipe remains [generate_reskin.py](tools/generate_reskin.py), and [compact_assets.py](tools/compact_assets.py) performs the legal BMP palette/RLE encoding.
-
-## Play
-
-Double-click **[Play Faithful Reskin.bat](<Play Faithful Reskin.bat>)** in this folder (also the root of this repository).
-
-This repository contains the lightweight mod, generator, tests and docs. It does not redistribute the stock OpenLF2 executable or the original LF2 installer. Keep this folder beside the usual `OpenLF2` and `OpenLF2-main` folders in the workspace; the launcher uses:
+The batch launches the bundled, freshly built executable directly:
 
 ```text
-..\OpenLF2\openlf2.exe
-..\OpenLF2-main\LF2_v2.0a.exe
-```
-
-It launches:
-
-```text
-..\OpenLF2\openlf2.exe
-  --installer ..\OpenLF2-main\LF2_v2.0a.exe
+PrismRiot\PrismRiot.exe
+  --game-data .\game-data
   --config-dir .\userdata
   --mod .\mods\prism-reskin
 ```
 
-At the menu choose **START LOCAL DUEL**. It opens the LF2-style Versus character-select screen directly.
+Everything it needs is in this repository:
+
+| Included item | Purpose |
+| --- | --- |
+| `PrismRiot\PrismRiot.exe` + DLLs + `scripts` | Standalone fork executable built from `engine-src`, unmodified OpenLF2 base scripts, FFmpeg WMA decoder, SDL3, SDL3_ttf |
+| `game-data\` | Extracted non-media gameplay data from LF2 v2.0a: 79 `.dat` records, text/catalogue data, stages, demos and recording constants — bundled beside the executable and loaded by the fork's `DirectoryArchive` |
+| `mods\prism-reskin\` | Original generated Prism Riot visuals, music, SFX and UI, plus the local front-end Lua |
+| `engine-src\` | MIT-licensed OpenLF2 fork source with the standalone loader changes; includes its README, licence and third-party notices |
+| `userdata\config.json` | Starting controls/options; no installer or cache is required |
+| `tools\`, `tests\`, `screenshots\` | Procedural art/audio generator, compacting tool, verification scripts, test helpers, docs |
+
+The bundled `game-data\lf2.exe`, `uninstal.exe` and recording helper are **data files only**, not executed. They retain the original LF2 replay/version constants and supporting data. The original LF2 BMP/WAV/WMA art and audio are **not used** for presentation; the generated reskin assets replace all 651 of them. No runtime network or downloader is needed.
+
+## Footprint
+
+The original reskin stored **536 generated 24-bit BMPs = 266.7 MB**. They are now stored as **8-bit paletted RLE8 BMPs** (OpenLF2's own bitmap reader supports this natively), generated procedurally by the compact generator.
+
+| Part | Size |
+| --- | ---: |
+| 536 generated visual BMPs (8-bit RLE8) | 14.31 MB |
+| 8 WMA music tracks + 107 WAV effects | 2.87 MB |
+| Bundled unmodified built OpenLF2-fork runtime (exe, DLLs, scripts, licences) | 17.50 MB |
+| OpenLF2 fork source (`engine-src`) | 6.49 MB |
+| Bundled gameplay data (`game-data`) | 5.66 MB |
+| Docs, screenshots, tools, tests, config | about 0.6 MB |
+| **Whole lightweight folder (fresh repo download)** | **about 47.4 MB** |
+
+That is still far smaller than the earlier 270 MB BMP-heavy build. The mod-only portion before adding the standalone runtime was 17.76 MB (15.2× smaller than 270 MB). No original sprite/bitmap/audio bytes are copied into the reskin; a few palette-quantised images use 255 colours plus the reserved pure-black transparency key.
 
 ## Versus — in-place selection for up to four humans
 
-The screen has eight fighter slots arranged four across and two down. Slots **P1–P4** correspond to the four local keyboard sets. Slots **P5–P8** show `CPU SLOT`; they are filled after the countdown and total-fighter popup.
+Choose **START LOCAL DUEL** to open the eight-slot Versus character-select screen directly. Slots **P1–P4** are the four local keyboard sets; **P5–P8** become CPU fighters after the countdown.
 
 ![LF2-style in-place selection with countdown](screenshots/versus-setup.png)
 
-Every human controls **their own slot with their own key set**. There is no shared mouse focus and no popup per fighter or team, so several people can change their selections at the same time.
+Every human controls **their own card with their own keys**. There is no shared mouse focus and no popup while changing fighter or team, so multiple people can change their choices at the same time.
 
-1. On your slot, press **Attack** to join. The card shows your actual Attack key.
-2. Your card enters **CHOOSE FIGHTER**. Press your **Left / Right** to cycle directly through **Random and all 23 real characters** — including hidden/NPC fighters such as Bandit, Hunter, Knight, Sorcerer, Justin, Bat, LouisEX, Firzen and Julian.
-3. Press **Attack** to confirm your fighter and move to **CHOOSE TEAM**.
-4. Press **Left / Right** to cycle **SOLO → RED → BLUE → GREEN → GOLD** directly on the card.
+1. Press your **Attack** key to join your slot. The card shows your actual Attack key.
+2. **CHOOSE FIGHTER**: press your **Left / Right** to cycle directly through **Random and all 23 real characters**, including hidden/NPC fighters (Bandit, Hunter, Knight, Sorcerer, Justin, Bat, LouisEX, Firzen, Julian, etc.).
+3. Press **Attack** to confirm your fighter and enter **CHOOSE TEAM**.
+4. Press **Left / Right** to cycle **SOLO → RED → BLUE → GREEN → GOLD** directly on your card.
 5. Press **Attack** again to show **READY**.
-6. Press **Jump** to undo one step: READY → CHOOSE TEAM → CHOOSE FIGHTER → empty slot. You can also leave a slot empty and let it be filled by a CPU later.
+6. Press **Jump** to undo one step: `READY → team → fighter → empty slot`. An empty slot can later be filled by a CPU.
 
-While any joined human is still choosing, the screen waits. **When all joined humans are READY, a five-second countdown starts** (5 → 4 → 3 → 2 → 1). Another empty human slot may still press Attack to join during the countdown; the countdown resets to five seconds and waits until that human also confirms.
+The screen waits while any joined human is still choosing. **When every joined human is READY, a five-second countdown starts (5, 4, 3, 2, 1).** Another empty human slot can still press Attack to join during the countdown; that pauses and resets it to five seconds until the new human also confirms.
 
 When the countdown ends, the **total-fighter popup** appears:
 
-- **Left / Right** (any joined human's keys) changes the total, from `max(humans, 2)` up to **8**.
-- It displays the arithmetic directly, e.g. `HUMANS: 2 + CPU AI: 3` when the total is 5.
+- **Left / Right** (any joined human's keys) changes total fighters from `max(humans, 2)` up to **8**.
+- It shows the arithmetic directly, e.g. `HUMANS: 2 + CPU AI: 3` for a total of 5.
 - **Attack** starts the fight.
 - **Jump** returns to character selection.
-- The empty slots up to the chosen total are filled with original **CPU (`kind="computer"`)** fighters. With `n` ready humans and chosen total `y`, exactly **`y − n` CPU AI fighters** are added.
-- CPU-added fighters use Random from LF2's regular-fighter random pool (distinct where possible) and are independent `SOLO` teams. The CPU controls them using OpenLF2's own AI, combos and difficulty rules.
+- With `n` ready humans and choice `y`, exactly **`y − n` CPU AI fighters** are added as original OpenLF2 `kind="computer"` entries. CPU-added fighters use Random from LF2's regular random pool and are independent SOLO teams. The original OpenLF2 AI controls them.
 
-![Total-fighter popup showing human and CPU counts](screenshots/total-fighters.png)
+![Total-fighter popup](screenshots/total-fighters.png)
 
-Random for a human slot also uses LF2's original regular-fighter pool and resolves without duplicates before the match. Selecting a concrete character gives access to every real record, including original hidden and NPC fighters. Template (record 0) is not selectable.
+Random for a human slot also uses LF2's original regular-fighter pool and resolves without duplicates before the match. Direct character cycling exposes every real record including original hidden/NPC ones; Template (record 0) is not selectable.
 
-## Controls — four disjoint keyboard sets
+## Controls — four independent keyboard sets
 
-Click **CONTROLS** on the main menu. The Controls page shows all four keyboard sets in a 2×2 grid, and each key box is editable. Recommended defaults are installed on first run:
+Click **CONTROLS** on the main menu. The page shows all four editable sets in a 2×2 grid. Recommended defaults:
 
 | Player | Move (up / down / left / right) | Attack | Jump | Guard |
 | --- | --- | --- | --- | --- |
@@ -84,9 +88,7 @@ Click **CONTROLS** on the main menu. The Controls page shows all four keyboard s
 | P3 | **Num8 / Num2 / Num4 / Num6** | **Num5** | **Num0** | **Num+** |
 | P4 | **T / G / F / H** | **R** | **Y** | **U** |
 
-The four sets are non-overlapping so all four human players can control their own slots at once.
-
-To remap: click a key box, then press the new keyboard key. Esc cancels a capture. **RECOMMENDED DEFAULTS** restores all four sets above; **SAVE & BACK** returns to the main menu. Changes use OpenLF2's original `controls.save` API in this mod's own `userdata/config.json`.
+Click a key box and press a new key to remap it. Esc cancels a capture. **RECOMMENDED DEFAULTS** restores all four sets; **SAVE & BACK** returns to the main menu. Changes use the original OpenLF2 `controls.save` API in this project's `userdata/config.json`.
 
 ![Four editable local keyboard sets](screenshots/controls.png)
 
@@ -95,74 +97,68 @@ To remap: click a key box, then press the new keyboard key. Esc cancels a captur
 Press **F10** during a local match to open the full-screen **MOVE GUIDE**.
 
 - **F10** or **Esc** closes it. **LEFT/RIGHT** or **UP/DOWN** browse the 24 cards.
-- Card **1 / 24** is **UNIVERSAL ATTACKS**: punch/combos, jump attack, running attack, dash attack, weapon attack, guard, and the general special-input pattern.
-- Cards **2–24** cover every real fighter (all 23, including hidden/NPC records). Each lists original move names, MP/HP costs and commands; fighters with no specials say so explicitly.
-- Commands use action names — **GUARD**, **ATTACK**, **JUMP**, **FWD**, **UP**, **DOWN** — so the guide stays valid after remapping. FWD means toward the side the fighter faces.
-- The guide **suspends match updates while visible** and resumes at the same point when closed. It changes no combat state, MP or AI.
-- A small `F10: MOVE GUIDE` reminder sits at the bottom-left of the match HUD.
+- Card **1 / 24** — **UNIVERSAL ATTACKS**: punch/combo, jump attack, running attack, dash attack, weapon attack, guard and general special-input pattern.
+- Cards **2–24** — every real fighter (all 23, including hidden/NPC records), with original special-move names, MP/HP costs and commands. Fighters without specials state that explicitly.
+- Commands use action names — **GUARD, ATTACK, JUMP, FWD, UP, DOWN** — so they remain valid after remapping. FWD means the direction the fighter faces.
+- The guide **suspends match updates while visible** and resumes at the same point when closed; it changes no combat state, MP or AI.
+- A small `F10: MOVE GUIDE` reminder is at the bottom-left of the match HUD.
 - Original **F1–F9** behavior is untouched; F10 was unused.
 
-The special-move names, costs and inputs follow the official [LF2 v2.0a readme](https://github.com/sunyiex/lf2/blob/master/readme.txt), normalized for on-screen reading. They were cross-checked against the original frame data's `hit_Fa`, `hit_Ua`, `hit_Da`, `hit_Fj`, `hit_Uj`, `hit_Dj` and `hit_ja` triggers.
+Move names, costs and inputs follow the official [LF2 v2.0a readme](https://github.com/sunyiex/lf2/blob/master/readme.txt), normalised for on-screen reading and cross-checked against original frame trigger fields (`hit_Fa`, `hit_Ua`, `hit_Da`, `hit_Fj`, `hit_Uj`, `hit_Dj`, `hit_ja`).
 
-![In-match Move Guide showing Davis's original special moves](screenshots/move-guide.png)
+![In-match Move Guide](screenshots/move-guide.png)
 
 ## What changed — and what did not
 
-### Unchanged
+### Unchanged gameplay
 
-- The installed stock `OpenLF2\openlf2.exe` and its rule/script/data files.
-- `scripts/base/game/*` — frame VM, combat, animation, physics, AI, guard/armor, items, rounds.
-- Original character records: every fighter, all moves, hitboxes, startup/active/recovery frames, damage, defense, guard force, jumps, speeds, projectiles and throws.
+- `engine-src/scripts/base/game/*` — original OpenLF2 frame VM, combat, animation, physics, AI, guard/armor, items and rounds.
+- All 79 original character/object `.dat` records in `game-data`: every fighter's moves, hitboxes, startup/active/recovery frames, damage, defense, guard force, jumps, speeds, projectiles and throws.
 - Original input mapping, controls module and input trace/state format.
-- Original versus match construction: the selection screen fills existing `character_select` slot structures (`kind = human/computer`, `fighter`, `team`) and calls the original `start_match` action. CPU slots really are `kind="computer"` entries in `match.create`.
-- Original F1–F9 behavior. The Move Guide uses only the otherwise-unused F10.
+- Original Versus construction: the front-end fills existing `character_select` slot structures (`kind = human/computer`, `fighter`, `team`) and invokes the original `start_match` action.
+- Original F1–F9 behavior and move data.
 
-### Changed — presentation, menus and local setup only
+### Standalone fork changes (`engine-src`)
 
-- [flow.lua](mods/prism-reskin/flow.lua) redirects sprite/texture/sound/music resource names to generated files, draws the F10 guide overlay and reminder, and returns finished local matches to the clear front-end. It does not alter combat state or step game logic while the guide is open.
-- [launch.lua](mods/prism-reskin/launch.lua) replaces only `base/ui/launch` with text-rendered local menus: main menu, four-set Controls, per-player in-place fighter/team selection, countdown and total-fighter popup.
-- [move_guide.lua](mods/prism-reskin/move_guide.lua) is the structured reference data used by the overlay.
-- **651 generated assets**: fighter sprite sheets, portraits, small icons, hit sparks, projectiles, weapons/items, every background layer, 64 UI bitmap resources/font atlases, 107 SFX and 8 WMA v2 music tracks.
-- Every pixel and sound sample was generated by [generate_reskin.py](tools/generate_reskin.py) or synthesized from our own code. No original sprite, bitmap or audio bytes are copied into this project.
-- Source installer data was used for **geometry only**: resource names, bitmap width/height, sprite-sheet cell grids, original frame state/picture indices, `centerx/centery`, and body width/height. This keeps our new art aligned with the original frame scripts and hitboxes.
+The fork is based on the MIT-licensed OpenLF2 1.2.1 source. The changes are deliberately narrow and documented by content:
 
-## Verified parity
+- `src/app/application.cpp` — added `DirectoryArchive` and `--game-data DIR` (default `<exe>/game-data`) to read bundled gameplay files directly; it bypasses `InstallerArchive`/installer detection/download when the directory exists. Only if `game-data` is missing does the original installer fallback remain.
+- `CMakeLists.txt` — output executable name `PrismRiot`.
+- `src/adapters/sdl/platform.cpp` — window title `Prism Riot` and preference path name `PrismRiot`.
+- `PrismRiot\PrismRiot.exe` — compiled from this fork and bundled with its runtime DLLs and original base scripts (with licence/third-party notices).
+- No `scripts/base/game` logic was edited. `game-data` contains original non-media LF2 data (numbers and records); it is loaded from local files, not from the original installer.
 
-[verify_equivalence.ps1](tools/verify_equivalence.ps1) runs two headless matches with the same RNG seed and input trace:
+### Presentation and menus
 
-1. stock OpenLF2 + a tiny test-only bootstrap decorator that jumps into Versus;
-2. reskinned OpenLF2 with the same bootstrap + `prism-reskin`.
+- [mods/prism-reskin/flow.lua](mods/prism-reskin/flow.lua) — resource remap decorator for generated assets, F10 guide overlay, and local-match return routing.
+- [mods/prism-reskin/launch.lua](mods/prism-reskin/launch.lua) — text-rendered main menu, four-set Controls, per-player in-place fighter/team selection, countdown and total-fighter popup.
+- [mods/prism-reskin/move_guide.lua](mods/prism-reskin/move_guide.lua) — structured 23-fighter special-move reference.
+- **651 generated assets**: fighter sheets, portraits, small icons, hit sparks, projectiles, weapon/item art, every background layer, 64 UI bitmap resources/font atlases, 107 SFX and 8 WMA v2 music tracks.
+- Every pixel and sound sample was generated by [generate_reskin.py](tools/generate_reskin.py) or synthesized from our own code. Source installer data was used for geometry/record metadata only, not as copied source art/audio.
+- [compact_assets.py](tools/compact_assets.py) writes the legal 8-bit paletted RLE8 BMP representation; PNGs/screenshots are docs only.
 
-The trace includes movement, attacks and a special over 189 Lua frames. **The screen state and action output were identical between stock and reskin**, including fighter positions/HP/MP/frames, camera, items and projectiles. The only differing line is the diagnostic `Indexed … distinct bitmap resources … music=…`, because the reskin loads our presentation files.
+## Verification
 
-Run the check yourself:
+### Standalone proof
+
+[verify_standalone.ps1](tools/verify_standalone.ps1) runs `PrismRiot.exe` in headless mode with a fresh empty config directory, the bundled `game-data` directory and the reskinned mod. It checks stderr for `opening bundled Prism Riot gameplay data`, rejects any installer lookup/download, and checks the 189-frame seeded match state. Run:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\verify_equivalence.ps1
+powershell -ExecutionPolicy Bypass -File .\tools\verify_standalone.ps1
 ```
 
-Additional headless trace coverage for the new selection flow:
+Result on this build: **STANDALONE PASS**, 103 bundled gameplay files indexed, no installer/OpenLF2 lookup occur, expected match state reached.
 
-- One human: Attack → Random → Attack → Attack → five-second countdown → total popup (`humans=1 total=2`) → Attack → real match with 1 CPU.
-- Two humans simultaneously: `c/c` joins both; one frame of `r/l` changes both fighters immediately; `c/c` confirms both; `r/l` changes both teams; `c/c` confirms both; countdown → total popup showing `humans=2 total=2`; three Right presses set total 5; Attack starts a match with exactly 2 humans and 3 CPU entries (`item12`, `item13`, `item14`).
-- Four humans simultaneously joined, confirmed fighters and teams, and reached the popup with `humans=4 total=4`.
-- Raw default keys for all four players (`J`, `,`, `Num5`, `R`) joined the four separate slots simultaneously.
-- Jump stepped one human READY → team → fighter → empty. When a second human joined during countdown, it paused and reset to 150 frames.
-- F10 Move Guide still opens, freezes the match, pages with arrows, and closes with F10 or Esc; the match then resumed to frame 20 with movement processed. Esc closure did not open the quit dialog.
+We also simulated a clean repo download in a fresh folder (47.43 MB, 1,090 files) outside the original workspace: no `OpenLF2`, no `OpenLF2-main`, no installer, no parent development directories. The batch opened `PrismRiot\PrismRiot.exe`, window title **Prism Riot**, and a headless match ran with `Indexed 103 files` / `opening bundled Prism Riot gameplay data`.
 
-The reskin also runs with `--headless` through the real stock executable with no script errors.
+### Gameplay parity
 
-## Local visual state
+- The standalone built `PrismRiot.exe` gameplay state was compared with a **stock OpenLF2** reference run over the same seeded 189-frame trace (Davis + Firzen, movement, attacks, special, items, projectiles). The screen-state/action output was **IDENTICAL**.
+- [verify_equivalence.ps1](tools/verify_equivalence.ps1) remains as a developer-only comparison script for a workspace that still has stock OpenLF2 and the original installer; the standalone player does not need either.
+- UI trace coverage: One human → countdown → popup → 1 CPU; two humans changing fighters/teams simultaneously; two humans + total 5 → 3 CPU entries; four humans simultaneous; real default keys for all four sets; Jump undo; late join resets countdown; F10 guide opens, pauses, pages and closes; parity still passes.
+- `PrismRiot.exe` was compiled with MSVC 19.44 / C++23 from `engine-src` against SDL 3.4.16, SDL3_ttf 3.2.2, LuaJIT, zlib 1.3.2, bzip2 1.0.8, OpenSSL 3.5.7, libcurl 8.21.0, and FFmpeg 7.1.5 (ASF/WMAv2 decoder only).
 
-- Characters have new original pixel-art cosmic-gladiator silhouettes built from per-fighter palettes, headgear and weapons.
-- Backgrounds are original layered prism worlds cropped into the original layer tiles.
-- Main menu, Controls, Versus selection, total-fighter popup and Move Guide use real TrueType text over a high-contrast dark panel layout. They no longer rely on the old atlas-sliced launch screen.
-- In-match HUD and secondary screens use the generated bitmap art (font atlases, panels, portrait icons and score frames).
-- Music is original synthesized WMA v2 encoded through FFmpeg so OpenLF2's bundled decoder can play it.
-
-This is a reskin, not an art-direction retune of every original cinematic. Some secondary OpenLF2 screens (network, advanced options, endings) inherit the same generated panel art and retain the original engine's layout/text. No original bitmap is used there either.
-
-## Regenerate
+## Regenerate presentation
 
 Python dependencies are listed in [requirements.txt](requirements.txt).
 
@@ -171,38 +167,43 @@ python -m pip install -r requirements.txt
 python tools\generate_reskin.py
 ```
 
-The generator preserves the package declarations for `flow.lua`, `launch.lua` and the `move_guide` module in the manifest. It reads `..\OpenLF2-main\LF2_v2.0a.exe`; adjust its constants if the workspace layout changes. At the end it automatically runs the RLE8/palette compaction so regenerated art stays lightweight.
-
-To compact an existing generated asset tree without regenerating it:
+The generator writes all art/audio, writes the manifest with `flow.lua`, `launch.lua` and the `move_guide` module, then automatically compacts BMPs with RLE8. To compact an existing asset tree only:
 
 ```powershell
 python tools\compact_assets.py
 ```
 
-Direct edits to `launch.lua`, `flow.lua`, `move_guide.lua` are preserved by regeneration; the generator only writes the manifest, art and audio.
+Building the engine again is optional — the compiled runtime is included. `engine-src/BUILDING.md` describes the upstream requirements (CMake, Ninja, C++23 compiler, Conan, SDL3/SDL3_ttf, LuaJIT, FFmpeg, etc.); additional changes for this fork are the bundled `game-data` loader and output naming above. Local `engine-src/build/` is ignored by git.
 
 ## Layout
 
 | Path | Purpose |
 | --- | --- |
-| `mods/prism-reskin/flow.lua` | Resource-remap decorator, F10 guide overlay, local-match return routing |
-| `mods/prism-reskin/launch.lua` | Text-rendered main menu, 4-set Controls, in-place per-player selection, countdown and total popup |
+| `Play Faithful Reskin.bat` | Starts the bundled standalone `PrismRiot.exe` with bundled data/mod, no installer |
+| `PrismRiot/` | Built standalone executable, runtime DLLs, base scripts, licenses/attribution |
+| `engine-src/` | MIT OpenLF2 source fork used to build `PrismRiot.exe` |
+| `game-data/` | Bundled original LF2 gameplay data (extracted non-media records/text) |
+| `mods/prism-reskin/flow.lua` | Resource remap decorator, F10 guide overlay, match return routing |
+| `mods/prism-reskin/launch.lua` | Text menu, four-set Controls, in-place selection, countdown, total popup |
 | `mods/prism-reskin/move_guide.lua` | Structured 23-fighter special-move reference |
 | `mods/prism-reskin/package.manifest` | Package declarations and 651 mounted generated assets |
-| `mods/prism-reskin/assets/pe/*.bmp` | Generated UI bitmaps and bitmap-font atlases |
+| `mods/prism-reskin/assets/pe/*.bmp` | Generated UI bitmaps / bitmap-font atlases (RLE8) |
 | `mods/prism-reskin/assets/res/**` | Generated sprites, portraits, backgrounds, SFX, music |
 | `tools/generate_reskin.py` | Original art/audio generator |
-| `tools/compact_assets.py` | 8-bit palette + RLE8 BMP encoder and exact-colour/quantisation compactor |
-| `tools/lf2_archive.py` | Metadata-only archive reader |
-| `tools/verify_equivalence.ps1` | Stock vs. reskin state-trace comparison |
+| `tools/compact_assets.py` | 8-bit palette + RLE8 BMP encoder |
+| `tools/lf2_archive.py` | Metadata-only installer archive reader used by the generator |
+| `tools/verify_standalone.ps1` | Reproducible bundled-data standalone trace check |
+| `tools/verify_equivalence.ps1` | Optional developer parity check against stock OpenLF2 |
 | `tests/trace-bootstrap/` | Test-only local-match entry for parity comparison |
-| `tests/guide-preview/` | Screenshot/test helper that opens the guide for visual checks; the launcher never loads it |
+| `tests/guide-preview/` | Screenshot/test helper that opens the guide for visual checks |
+| `userdata/config.json` | Tracked default controls/options (no installer included) |
 
 ## Fidelity boundaries
 
-- **Local gameplay rules: identical by construction and verified by trace.** We have not rewritten or tuned any combat or AI module.
-- **Versus accessibility:** every human can cycle through all 23 real character records, including hidden/NPC ones, instead of requiring the original unlock flag. Their stats, moves and AI are unchanged. Random still uses the original regular-fighter pool. CPU opponents added after the total popup are random from that same pool.
+- **Local gameplay rules are the original OpenLF2 code and data.** No combat, frame, physics, hitbox, guard, item or AI module was rewritten or tuned. The built standalone executable matched the stock reference output over the seeded 189-frame trace.
+- **Versus accessibility:** the lobby directly exposes all 23 character records, including hidden/NPC ones, instead of requiring the original unlock flag. Their stats, moves and AI are unchanged. Random still uses the original regular-fighter pool; CPU-added opponents are random from that pool.
 - **Local human limit:** OpenLF2 has four local control sets, so up to four humans can select simultaneously; the other slots up to eight are original CPU fighters.
-- **Move Guide commands** are normalized action names from the official LF2 v2.0a readme. The actual physical keys come from the current Controls page, so remapping does not change the commands shown.
-- **Animation artwork** is mapped from original state names to corresponding new poses. Some shared/unused picture cells get neutral idle/attack poses; the underlying original frame timing/hitboxes are untouched.
-- **No network work** was done for this first pass, per request.
+- **Move Guide commands** are normalized action names from the official LF2 v2.0a readme; physical keys come from the current Controls page, so remapping does not change the commands shown.
+- **Animation artwork** maps original state names to corresponding generated poses. All frame timing/hitboxes remain original.
+- **Network play** is not part of this local-first reskin; the fork still contains the original network code but the custom UI exposes local play only.
+- OpenLF2 is MIT-licensed and its licence, third-party notices and README are included in `engine-src` and `PrismRiot/`. The generated Prism art/audio is procedural and replaces the original LF2 presentation.

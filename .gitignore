@@ -1,0 +1,11 @@
+# Runtime-generated files (not part of the source package).
+userdata/LF2_v2.0a.exe
+userdata/lf2_v20a_Setup.exe
+userdata/LF2_v2.0a.exe.download
+userdata/recording/
+__pycache__/
+*.pyc
+
+# Local CMake/Conan build tree (built results live in PrismRiot/).
+engine-src/build/
+engine-src/CMakeUserPresets.json
