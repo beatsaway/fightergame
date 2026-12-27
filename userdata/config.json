@@ -1,0 +1,152 @@
+{
+  "controls": {
+    "players": [
+      {
+        "attack": 74,
+        "buttons": [
+          0,
+          1,
+          2
+        ],
+        "defend": 76,
+        "device": 0,
+        "down": 83,
+        "jump": 75,
+        "left": 65,
+        "name": "1",
+        "right": 68,
+        "up": 87
+      },
+      {
+        "attack": 188,
+        "buttons": [
+          0,
+          1,
+          2
+        ],
+        "defend": 191,
+        "device": 0,
+        "down": 40,
+        "jump": 190,
+        "left": 37,
+        "name": "2",
+        "right": 39,
+        "up": 38
+      },
+      {
+        "attack": 101,
+        "buttons": [
+          0,
+          1,
+          2
+        ],
+        "defend": 107,
+        "device": 0,
+        "down": 98,
+        "jump": 96,
+        "left": 100,
+        "name": "3",
+        "right": 102,
+        "up": 104
+      },
+      {
+        "attack": 82,
+        "buttons": [
+          0,
+          1,
+          2
+        ],
+        "defend": 85,
+        "device": 0,
+        "down": 71,
+        "jump": 89,
+        "left": 70,
+        "name": "4",
+        "right": 72,
+        "up": 84
+      }
+    ]
+  },
+  "options": {
+    "battlefield_layout": "classic",
+    "character_shading": false,
+    "digipad": true,
+    "font_antialiasing": true,
+    "fullscreen": false,
+    "gamepad": {
+      "b": {
+        "bottom": 186,
+        "radius": 32,
+        "right": 180
+      },
+      "c": {
+        "bottom": 92,
+        "radius": 44,
+        "right": 188
+      },
+      "da": {
+        "bottom": 250,
+        "radius": 26,
+        "right": 72
+      },
+      "daj": {
+        "bottom": 80,
+        "radius": 26,
+        "right": 72
+      },
+      "dj": {
+        "bottom": 165,
+        "radius": 26,
+        "right": 72
+      },
+      "dpad": {
+        "bottom": 160,
+        "left": 160,
+        "radius": 110
+      },
+      "f": {
+        "bottom": 150,
+        "radius": 32,
+        "right": 282
+      },
+      "fast": {
+        "left": 30,
+        "radius": 16,
+        "top": 30
+      },
+      "pause": {
+        "radius": 16,
+        "right": 30,
+        "top": 30
+      },
+      "stick": {
+        "bottom": 110,
+        "left": 125,
+        "radius": 56
+      },
+      "touch": {
+        "tolerance": 40
+      }
+    },
+    "language": "default",
+    "light_azimuth": -50,
+    "light_elevation": 70,
+    "projected_shadows": false,
+    "rumble": false,
+    "shadow_blur": 2,
+    "shadow_opacity": 0.27500000000000002,
+    "show_fps": false,
+    "show_gamepad": false,
+    "smooth_motion": false,
+    "unlock_characters": false,
+    "upscaling_filter": "linear"
+  },
+  "version": 1,
+  "window": {
+    "x": 883,
+    "y": 489,
+    "width": 794,
+    "height": 550,
+    "maximized": true
+  }
+}

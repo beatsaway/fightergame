@@ -1,0 +1,5 @@
+id=trace-bootstrap
+version=1
+api=1
+requires=base@1
+extend=base/ui/flow|flow.lua
